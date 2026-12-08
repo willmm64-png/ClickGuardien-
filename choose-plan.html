@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Choose Your Plan</title>
+<meta name="claude:search" content="">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+  :root {
+    color-scheme: dark;
+    --bar: #2d2d2d; --bg: #1f1f1f; --card: #282828; --btn: #3f3f3f; --field: #1a1a1a;
+    --text: #e6e6e6; --muted: #8a8a8a; --white: #fff; --teal: #00c9b7; --cyan: #19f0ff; --line: #3a3a3a;
+    box-sizing: border-box;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+  *, *::before, *::after { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 18px; line-height: 1.45; min-height: 100vh; }
+  header { background: var(--bar); padding: 26px 20px; display: flex; flex-wrap: wrap; gap: 6px 32px; align-items: baseline; }
+  header h1, header span { margin: 0; font-size: 2rem; font-weight: 700; }
+  header h1 { color: var(--white); }
+  header span { color: #6b6b6b; }
+  main { padding: 40px 20px 32px; max-width: 1400px; }
+  .intro { margin: 0 0 18px 6px; color: #cfcfcf; max-width: 70ch; }
+  .layout { display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start; }
+  .left { flex: 0 1 780px; min-width: 0; }
+  .plans { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .plan { background: var(--card); padding: 22px 20px 20px; display: flex; flex-direction: column; }
+  .plan h2 { margin: 0 0 14px; font-size: 1.35rem; font-weight: 700; color: var(--white); display: flex; align-items: center; gap: 12px; min-height: 34px; padding-left: 7px; }
+  .plan.premium h2 { padding-left: 0; }
+  .price { margin: 0 0 14px 14px; color: var(--white); }
+  .price b { font-size: 3.1rem; font-weight: 700; }
+  .price small { font-size: 1.4rem; color: var(--text); margin-left: 14px; font-weight: 400; }
+  ul { list-style: none; padding: 0; margin: 0 0 auto; }
+  li { display: flex; gap: 14px; align-items: flex-start; padding: 7px 0; }
+  li svg { flex: none; width: 34px; height: 24px; margin-top: 2px; }
+  .plan button { margin-top: 28px; }
+  button { font: inherit; color: var(--white); background: var(--btn); border: 1px solid transparent; cursor: pointer; padding: 16px 20px; width: 100%; transition: filter 0.12s; }
+  button:hover:not(:disabled) { filter: brightness(1.15); }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
+  button:focus-visible, input:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+  .standard button { border-color: #d0d0d0; }
+  .premium button, .primary { background: var(--teal); }
+  .later { display: block; margin: 40px 0 0 370px; width: 401px; max-width: 100%; }
+  .mouse { flex: 1 1 260px; display: flex; justify-content: center; }
+  .mouse svg { width: min(100%, 340px); height: auto; filter: drop-shadow(0 0 6px rgba(25,240,255,0.35)); }
+
+  /* checkout */
+  .checkout { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(280px, 1fr); gap: 20px; max-width: 1100px; }
+  .panel { background: var(--card); padding: 24px 22px; }
+  .panel h2 { margin: 0 0 18px; font-size: 1.35rem; color: var(--white); }
+  label { display: block; font-size: 0.9rem; color: var(--muted); margin: 0 0 6px 2px; }
+  input { font: inherit; width: 100%; background: var(--field); color: var(--text); border: 1px solid var(--line); padding: 12px 14px; margin-bottom: 16px; }
+  input::placeholder { color: #5c5c5c; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .row3 { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; }
+  .promo { display: flex; gap: 12px; margin-bottom: 6px; }
+  .promo input { margin: 0; }
+  .promo button { width: 130px; flex: none; padding: 12px; }
+  .promo-msg { min-height: 1.4em; font-size: 0.9rem; color: #ff8a8a; margin: 0 0 14px 2px; }
+  .sum-row { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--line); }
+  .sum-row.total { border-bottom: 0; font-size: 1.5rem; font-weight: 700; color: var(--white); padding-top: 16px; }
+  .spin { display: inline-block; width: 14px; height: 14px; border: 2px solid #555; border-top-color: var(--teal); border-radius: 50%; animation: spin 0.8s linear infinite; vertical-align: -2px; margin-right: 8px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .back { width: auto; background: none; color: var(--muted); padding: 0; margin: 14px 0 0; text-decoration: underline; border: 0; }
+  .summary .primary { margin-top: 20px; }
+  .note { font-size: 0.8rem; color: #6b6b6b; margin: 14px 0 0; }
+  footer { padding: 0 20px 28px; font-size: 0.8rem; color: #6b6b6b; }
+
+  .overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.65); display: none; align-items: center; justify-content: center; padding: 20px; z-index: 20; }
+  .overlay.show { display: flex; }
+  .dialog { background: var(--bar); border-top: 4px solid var(--teal); max-width: 520px; width: 100%; padding: 28px 28px 24px; animation: pop 0.18s ease-out; }
+  .dialog h3 { margin: 0 0 10px; font-size: 1.5rem; color: var(--white); }
+  .dialog p { margin: 0 0 22px; color: #cfcfcf; }
+  .tips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 12px; }
+  .tips button { border-color: #d0d0d0; }
+  @keyframes pop { from { transform: scale(0.96); opacity: 0; } to { transform: none; opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { .dialog { animation: none; } .spin { animation-duration: 2s; } }
+  @media (max-width: 860px) {
+    .plans, .checkout { grid-template-columns: 1fr; }
+    .later { margin-left: 0; width: 100%; }
+    header h1, header span { font-size: 1.5rem; }
+    .price b { font-size: 2.6rem; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="h-main">Upgrade Required:</h1>
+  <span id="h-sub">Choose Your Plan</span>
+</header>
+
+<main>
+  <!-- PLANS -->
+  <div class="layout" id="plans-view">
+    <div class="left">
+      <p class="intro">You have reached the maximum number of clicks allowed (5) for this month.<br>Which plan would you like to continue with?</p>
+      <div class="plans">
+        <section class="plan standard">
+          <h2>Standard Plan</h2>
+          <p class="price"><b>$10.99</b><small>/month</small></p>
+          <ul>
+            <li><svg><use href="#chev"/></svg>10,000 clicks per month</li>
+            <li><svg><use href="#chev"/></svg>1,000 meters of mouse wheel usage per month</li>
+            <li><svg><use href="#chev"/></svg>Adjustable button mappings</li>
+            <li><svg><use href="#chev"/></svg>Basic support</li>
+          </ul>
+          <button type="button" data-plan="Standard Plan" data-price="10.99">Upgrade to Standard</button>
+        </section>
+        <section class="plan premium">
+          <h2>
+            <svg width="42" height="26" viewBox="0 0 42 26" aria-hidden="true"><path fill="#1fb8a8" d="M2 6l9 7 6-10 4 6 4-6 6 10 9-7-3 17H5z"/></svg>
+            Premium Plan
+          </h2>
+          <p class="price"><b>$17.99</b><small>/month</small></p>
+          <ul>
+            <li><svg><use href="#chev"/></svg>Unlimited clicks</li>
+            <li><svg><use href="#chev"/></svg>Unlimited mouse wheel usage</li>
+            <li><svg><use href="#chev"/></svg>Custom button mappings</li>
+            <li><svg><use href="#chev"/></svg>Priority support</li>
+          </ul>
+          <button type="button" data-plan="Premium Plan" data-price="17.99">Upgrade to Premium</button>
+        </section>
+      </div>
+      <button type="button" class="later" id="later">Remind Me Later</button>
+    </div>
+    <div class="mouse" aria-hidden="true">
+      <svg viewBox="0 0 360 560" fill="none" stroke="#19f0ff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M140 10 C110 28 70 52 52 72 C30 98 20 140 20 190 C20 260 40 330 16 400 C0 470 40 520 96 545 C150 565 215 565 268 545 C324 520 362 470 344 400 C322 330 342 260 342 190 C342 140 332 98 310 72 C290 52 250 28 220 10 L212 14 L212 190 L148 190 L148 14 Z"/>
+        <rect x="158" y="75" width="44" height="90" rx="6"/>
+        <path d="M130 200 C130 280 140 330 170 345 L190 345 C220 330 230 280 230 200"/>
+        <rect x="168" y="250" width="24" height="30" rx="8"/>
+        <path d="M24 330 C40 380 48 420 40 465 M338 330 C322 380 316 420 324 465"/>
+      </svg>
+    </div>
+  </div>
+
+  <!-- CHECKOUT -->
+  <div class="checkout" id="checkout-view" hidden>
+    <section class="panel">
+      <h2>Payment details</h2>
+      <form id="form" autocomplete="off" onsubmit="return false">
+        <label for="f-name">Name on card</label>
+        <input id="f-name" type="text" autocomplete="off" placeholder="Full name">
+        <label for="f-card">Card number</label>
+        <input id="f-card" type="text" inputmode="numeric" autocomplete="off" maxlength="19" placeholder="0000 0000 0000 0000">
+        <div class="row">
+          <div><label for="f-exp">Expiry</label><input id="f-exp" type="text" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="MM/YY"></div>
+          <div><label for="f-cvc">CVC</label><input id="f-cvc" type="text" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="123"></div>
+        </div>
+        <label for="f-addr">Billing address</label>
+        <input id="f-addr" type="text" autocomplete="off" placeholder="Street address">
+        <div class="row3">
+          <div><label for="f-city">City</label><input id="f-city" type="text" autocomplete="off"></div>
+          <div><label for="f-zip">ZIP / postcode</label><input id="f-zip" type="text" autocomplete="off"></div>
+        </div>
+        <label for="f-promo">Promo code</label>
+        <div class="promo">
+          <input id="f-promo" type="text" autocomplete="off" placeholder="Enter code">
+          <button type="button" id="promo-btn">Apply</button>
+        </div>
+        <p class="promo-msg" id="promo-msg" role="status"></p>
+      </form>
+      <button type="button" class="back" id="back">Back to plans</button>
+    </section>
+
+    <aside class="panel summary">
+      <h2>Order summary</h2>
+      <div class="sum-row"><span id="s-plan"></span><span id="s-price"></span></div>
+      <div class="sum-row"><span>Tax</span><span id="s-tax"></span></div>
+      <div class="sum-row" id="tip-row" hidden><span>Tip</span><span id="s-tip"></span></div>
+      <div class="sum-row total"><span>Total</span><span id="s-total"></span></div>
+      <button type="button" class="primary" id="pay" disabled>Checkout</button>
+      <p class="note">Billed monthly until cancelled.</p>
+    </aside>
+  </div>
+</main>
+
+<footer>Parody page. Nothing you type here is stored or sent anywhere.</footer>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="chev" viewBox="0 0 34 24">
+    <g fill="none" stroke="#3ff0d8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 5l7 7-7 7"/><path d="M12 5l7 7-7 7"/><path d="M20 5l7 7-7 7"/>
+    </g>
+  </symbol>
+</svg>
+
+<!-- Tip dialog -->
+<div class="overlay" id="tip-overlay" role="dialog" aria-modal="true" aria-labelledby="tip-title">
+  <div class="dialog">
+    <h3 id="tip-title">Would you like to leave a tip?</h3>
+    <p>Tips go to the people who count your clicks.</p>
+    <div class="tips">
+      <button type="button" data-tip="1">$1</button>
+      <button type="button" data-tip="3">$3</button>
+      <button type="button" data-tip="5">$5</button>
+    </div>
+    <button type="button" id="no-tip">No tip</button>
+  </div>
+</div>
+
+<!-- Busy dialog -->
+<div class="overlay" id="busy-overlay" role="alertdialog" aria-modal="true" aria-labelledby="busy-title" aria-describedby="busy-msg">
+  <div class="dialog">
+    <h3 id="busy-title">System busy</h3>
+    <p id="busy-msg">Sorry, the system is busy right now. Please try again later.</p>
+    <button type="button" class="primary" id="busy-ok">OK</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var state = { price: 0, tax: null, tip: 0, timer: null };
+  var money = function (n) { return '$' + n.toFixed(2); };
+
+  function updateTotal() {
+    var t = state.price + (state.tax || 0) + state.tip;
+    $('s-total').textContent = money(t);
+  }
+  function showBusy(returnFocusTo) {
+    var o = $('busy-overlay'); o.classList.add('show'); $('busy-ok').focus();
+    o._ret = returnFocusTo || null;
+  }
+  $('busy-ok').addEventListener('click', function () {
+    var o = $('busy-overlay'); o.classList.remove('show'); if (o._ret) o._ret.focus();
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') $('busy-ok').click();
+  });
+
+  $('later').addEventListener('click', function (e) { showBusy(e.currentTarget); });
+
+  function resetCheckout() {
+    clearTimeout(state.timer);
+    $('form').reset();
+    ['f-name','f-card','f-exp','f-cvc','f-addr','f-city','f-zip','f-promo'].forEach(function (id) { $(id).value = ''; });
+    $('promo-msg').textContent = '';
+    $('tip-overlay').classList.remove('show');
+    state.tax = null; state.tip = 0;
+    $('tip-row').hidden = true;
+    $('pay').disabled = true;
+  }
+
+  document.querySelectorAll('[data-plan]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      resetCheckout();
+      state.price = parseFloat(b.dataset.price);
+      $('s-plan').textContent = b.dataset.plan + ' (monthly)';
+      $('s-price').textContent = money(state.price);
+      $('s-tax').innerHTML = '<span class="spin"></span>Calculating tax…';
+      $('s-total').textContent = money(state.price);
+      $('plans-view').hidden = true;
+      $('checkout-view').hidden = false;
+      $('h-main').textContent = 'Checkout:';
+      $('h-sub').textContent = b.dataset.plan;
+      window.scrollTo(0, 0);
+      state.timer = setTimeout(function () {
+        state.tax = Math.round((10 + Math.random() * 20) * 100) / 100;
+        $('s-tax').textContent = money(state.tax);
+        updateTotal();
+        setTimeout(function () {
+          $('tip-overlay').classList.add('show');
+          document.querySelector('[data-tip]').focus();
+        }, 700);
+      }, 2500);
+    });
+  });
+
+  function chooseTip(amount) {
+    state.tip = amount;
+    $('tip-overlay').classList.remove('show');
+    if (amount > 0) { $('tip-row').hidden = false; $('s-tip').textContent = money(amount); }
+    updateTotal();
+    $('pay').disabled = false;
+    $('pay').focus();
+  }
+  document.querySelectorAll('[data-tip]').forEach(function (b) {
+    b.addEventListener('click', function () { chooseTip(parseFloat(b.dataset.tip)); });
+  });
+  $('no-tip').addEventListener('click', function () { chooseTip(0); });
+
+  $('promo-btn').addEventListener('click', function () {
+    $('promo-msg').textContent = $('f-promo').value.trim() ? 'Sorry, this promo code is not valid.' : 'Enter a promo code first.';
+  });
+
+  $('pay').addEventListener('click', function (e) { showBusy(e.currentTarget); });
+
+  $('back').addEventListener('click', function () {
+    resetCheckout();
+    $('checkout-view').hidden = true;
+    $('plans-view').hidden = false;
+    $('h-main').textContent = 'Upgrade Required:';
+    $('h-sub').textContent = 'Choose Your Plan';
+  });
+
+  // light input formatting only; values are never stored or sent
+  $('f-card').addEventListener('input', function (e) {
+    var v = e.target.value.replace(/\D/g, '').slice(0, 16);
+    e.target.value = v.replace(/(.{4})/g, '$1 ').trim();
+  });
+  $('f-exp').addEventListener('input', function (e) {
+    var v = e.target.value.replace(/\D/g, '').slice(0, 4);
+    e.target.value = v.length > 2 ? v.slice(0, 2) + '/' + v.slice(2) : v;
+  });
+})();
+</script>
+</body>
+</html>
